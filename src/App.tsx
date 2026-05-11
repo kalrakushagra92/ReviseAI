@@ -203,50 +203,91 @@ export default function App() {
   }
 
   return (
-    <div className="max-w-md mx-auto h-screen bg-background relative overflow-hidden flex flex-col font-sans">
-      <main className="flex-grow overflow-y-auto no-scrollbar">
-        <AnimatePresence mode="wait">
-          {currentScreen === 'home' && (
-            <motion.div
-              key="home"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <Home profile={profile} onStartRevision={() => startRevision()} onNavigateNotes={() => setCurrentScreen('notes')} onNavigateProgress={() => setCurrentScreen('progress')} />
-            </motion.div>
-          )}
-          {currentScreen === 'notes' && (
-            <motion.div
-              key="notes"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <Notes onStartRevision={(id) => startRevision(id)} />
-            </motion.div>
-          )}
-          {currentScreen === 'progress' && (
-            <motion.div
-              key="progress"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <Progress profile={profile} />
-            </motion.div>
-          )}
-          {currentScreen === 'tutor' && (
-            <motion.div
-              key="tutor"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <AITutor />
-            </motion.div>
-          )}
-        </AnimatePresence>
+    <NavigationContext.Provider value={{ currentScreen, setCurrentScreen }}>
+      <div className="min-h-screen bg-cream selection:bg-indigo-100 flex flex-col md:flex-row font-sans">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-64 glass border-r border-black/5 p-6 sticky top-0 h-screen z-50">
+        <div className="flex items-center gap-3 mb-10 px-2">
+          <div className="w-10 h-10 bg-indigo rounded-2xl flex items-center justify-center shadow-premium">
+            <Sparkles className="w-5 h-5 text-white" />
+          </div>
+          <span className="font-bold text-xl tracking-tight text-indigo">ReviseAI</span>
+        </div>
+
+        <div className="flex-grow space-y-2">
+          <DesktopNavItem screen="home" icon={HomeIcon} label="Dashboard" />
+          <DesktopNavItem screen="notes" icon={BookOpen} label="Learning Hub" />
+          <DesktopNavItem screen="progress" icon={BarChart3} label="Insights" />
+          <DesktopNavItem screen="tutor" icon={Sparkles} label="AI Mentor" />
+        </div>
+
+        <div className="mt-auto pt-6 border-t border-black/5">
+          <div className="flex items-center gap-3 px-2">
+            <div className="w-8 h-8 rounded-full bg-indigo/10 flex items-center justify-center text-indigo font-bold text-xs">
+              {profile?.name?.charAt(0)}
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xs font-bold truncate max-w-[120px]">{profile?.name}</span>
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-widest">{profile?.exam}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-grow relative flex flex-col min-w-0">
+        <div className="flex-grow overflow-y-auto no-scrollbar pb-32 md:pb-0 w-full min-w-0">
+          <AnimatePresence mode="wait">
+            {currentScreen === 'home' && (
+              <motion.div
+                key="home"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-7xl mx-auto w-full"
+              >
+                <Home profile={profile} onStartRevision={() => startRevision()} onNavigateNotes={() => setCurrentScreen('notes')} onNavigateProgress={() => setCurrentScreen('progress')} />
+              </motion.div>
+            )}
+            {currentScreen === 'notes' && (
+              <motion.div
+                key="notes"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-7xl mx-auto w-full"
+              >
+                <Notes onStartRevision={(id) => startRevision(id)} />
+              </motion.div>
+            )}
+            {currentScreen === 'progress' && (
+              <motion.div
+                key="progress"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-7xl mx-auto w-full"
+              >
+                <Progress profile={profile} />
+              </motion.div>
+            )}
+            {currentScreen === 'tutor' && (
+              <motion.div
+                key="tutor"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-7xl mx-auto w-full"
+              >
+                <AITutor />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
 
       <AnimatePresence>
@@ -262,15 +303,82 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-xl border-t border-surface-container-high py-4 px-8 pb-8 z-40 max-w-md mx-auto">
-        <div className="flex items-center justify-between">
-          <NavItem screen="home" icon={HomeIcon} label="Home" />
-          <NavItem screen="notes" icon={BookOpen} label="Notes" />
-          <NavItem screen="progress" icon={BarChart3} label="Progress" />
-          <NavItem screen="tutor" icon={Sparkles} label="Tutor" />
-        </div>
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-6 inset-x-6 h-20 glass rounded-[2.5rem] px-6 z-50 flex items-center justify-between">
+        <MobileNavItem screen="home" icon={HomeIcon} label="Home" />
+        <MobileNavItem screen="notes" icon={BookOpen} label="Notes" />
+        <MobileNavItem screen="progress" icon={BarChart3} label="Stats" />
+        <MobileNavItem screen="tutor" icon={Sparkles} label="Tutor" />
       </nav>
     </div>
+    </NavigationContext.Provider>
   );
 }
+
+function MobileNavItem({ screen, icon: Icon, label }: { screen: Screen, icon: any, label: string }) {
+  const { currentScreen, setCurrentScreen } = React.useContext(NavigationContext);
+  const isActive = currentScreen === screen;
+  return (
+    <button
+      onClick={() => setCurrentScreen(screen)}
+      className={cn(
+        "flex flex-col items-center justify-center p-2 rounded-full transition-all duration-500 relative",
+        isActive ? "text-indigo" : "text-slate-400"
+      )}
+    >
+      <div className={cn(
+        "p-2 rounded-full transition-all duration-500",
+        isActive ? "bg-indigo/10" : "hover:bg-indigo/5"
+      )}>
+        <Icon className={cn("w-6 h-6", isActive ? "stroke-[2.5px]" : "stroke-[2px]")} />
+      </div>
+      <AnimatePresence>
+        {isActive && (
+          <motion.span
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 5 }}
+            className="text-[9px] font-bold uppercase tracking-widest absolute -bottom-1"
+          >
+            {label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {isActive && (
+        <motion.div
+          layoutId="mobileNavDot"
+          className="absolute -top-1 w-1 h-1 bg-indigo rounded-full"
+        />
+      )}
+    </button>
+  );
+}
+
+function DesktopNavItem({ screen, icon: Icon, label }: { screen: Screen, icon: any, label: string }) {
+  const { currentScreen, setCurrentScreen } = React.useContext(NavigationContext);
+  const isActive = currentScreen === screen;
+  return (
+    <button
+      onClick={() => setCurrentScreen(screen)}
+      className={cn(
+        "w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 group",
+        isActive ? "bg-indigo text-white shadow-premium" : "text-slate-500 hover:bg-slate-100"
+      )}
+    >
+      <Icon className={cn("w-5 h-5", isActive ? "stroke-[2.5px]" : "stroke-[2px]")} />
+      <span className={cn("font-bold text-sm", isActive ? "text-white" : "text-slate-600 group-hover:text-indigo")}>{label}</span>
+      {isActive && (
+        <motion.div
+          layoutId="desktopNavActive"
+          className="ml-auto w-1.5 h-1.5 bg-white rounded-full"
+        />
+      )}
+    </button>
+  );
+}
+
+const NavigationContext = React.createContext<{
+  currentScreen: Screen;
+  setCurrentScreen: (s: Screen) => void;
+}>({ currentScreen: 'home', setCurrentScreen: () => {} });
 

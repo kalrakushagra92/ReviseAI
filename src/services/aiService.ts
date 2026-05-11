@@ -3,11 +3,14 @@ import { GoogleGenAI, Type } from "@google/genai";
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY as string });
 
 export async function extractNotesAndFlashcards(content: string) {
-  const prompt = `Extract core concepts and generate flashcards from the following notes for a student preparing for competitive exams.
+  const prompt = `Extract core concepts and generate flashcards from the following study material.
   
   Notes: ${content}
   
   Return the result as a JSON object with:
+  - title: A short descriptive title
+  - subject: The academic subject
+  - content: A cleaner, better-formatted version of the input notes in Markdown
   - concepts: array of { name, description }
   - flashcards: array of { question, answer, explanation }
   `;
@@ -20,6 +23,9 @@ export async function extractNotesAndFlashcards(content: string) {
       responseSchema: {
         type: Type.OBJECT,
         properties: {
+          title: { type: Type.STRING },
+          subject: { type: Type.STRING },
+          content: { type: Type.STRING },
           concepts: {
             type: Type.ARRAY,
             items: {
@@ -44,7 +50,7 @@ export async function extractNotesAndFlashcards(content: string) {
             }
           }
         },
-        required: ["concepts", "flashcards"]
+        required: ["title", "subject", "content", "concepts", "flashcards"]
       }
     }
   });
@@ -134,4 +140,57 @@ If no widget is needed, just respond with plain text or markdown.`;
   });
 
   return response.text;
+}
+
+export async function generateConceptMap(content: string) {
+  const prompt = `Analyze the following study material and identify the core concepts and the relationships between them to create a concept map (knowledge graph).
+  
+  Notes: ${content}
+  
+  Return the result as a JSON object with:
+  - nodes: array of { id, label, type (concept, entity, or process), val (importance 1-10), description (short 1-sentence explanation) }
+  - links: array of { source, target, label (relationship description) }
+  `;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3-flash-preview",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          nodes: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                id: { type: Type.STRING },
+                label: { type: Type.STRING },
+                type: { type: Type.STRING },
+                val: { type: Type.NUMBER },
+                description: { type: Type.STRING }
+              },
+              required: ["id", "label", "type", "val", "description"]
+            }
+          },
+          links: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                source: { type: Type.STRING },
+                target: { type: Type.STRING },
+                label: { type: Type.STRING }
+              },
+              required: ["source", "target", "label"]
+            }
+          }
+        },
+        required: ["nodes", "links"]
+      }
+    }
+  });
+
+  return JSON.parse(response.text);
 }

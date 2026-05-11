@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Send, Sparkles, Brain, BookOpen, ChevronRight, MessageSquareText, Loader2, Target } from 'lucide-react';
 import { cn } from '../lib/utils';
 import ReactMarkdown from 'react-markdown';
@@ -95,79 +96,119 @@ export default function AITutor() {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col pb-48">
-      <header className="p-6 border-b border-surface-container-high bg-white/80 backdrop-blur-md sticky top-0 z-10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-primary leading-tight">AI Tutor</h1>
-              <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Active Learning Mode</p>
-            </div>
+    <div className="min-h-screen bg-cream flex flex-col no-scrollbar">
+      {/* Premium Chat Header */}
+      <header className="p-8 pb-4 flex flex-col md:flex-row md:items-end md:justify-between gap-6 max-w-4xl mx-auto w-full">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-0.5 bg-indigo/10 text-indigo text-[10px] font-bold uppercase tracking-widest rounded-full">
+              Study Protocol Enabled
+            </span>
           </div>
-          <button
-            onClick={() => handleSend("Generate a 5-question challenging practice quiz based on my notes.")}
-            disabled={loading || !notesContext}
-            className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary/20 transition-all disabled:opacity-50"
-          >
-            <Target className="w-4 h-4" />
-            Practice Quiz
-          </button>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-900 leading-[1.1]">
+            AI <span className="text-indigo italic font-serif lowercase">companion</span>.
+          </h1>
+          <p className="text-slate-400 font-medium text-sm">Deep learning assistant powered by your materials.</p>
         </div>
+
+        <button
+          onClick={() => handleSend("Generate a 5-question challenging practice quiz based on my notes.")}
+          disabled={loading || !notesContext}
+          className="flex items-center gap-2 bg-indigo text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-premium hover:bg-indigo/90 transition-all disabled:opacity-50 w-fit"
+        >
+          <Target className="w-4 h-4" />
+          Test My Knowledge
+        </button>
       </header>
 
-      <main ref={scrollRef} className="flex-grow p-6 space-y-6 overflow-y-auto no-scrollbar">
-        {messages.map((m, i) => (
-          <div key={i} className={cn(
-            "max-w-[85%] rounded-3xl p-5",
-            m.role === 'assistant' ? "bg-white border border-surface-container-high text-on-surface rounded-tl-none shadow-sm" : "bg-primary text-white ml-auto rounded-tr-none shadow-lg shadow-primary/10"
-          )}>
-            <div className="prose prose-sm font-medium leading-relaxed prose-p:my-1 prose-headings:text-primary">
-              <MessageContent content={m.content} />
-            </div>
-          </div>
-        ))}
+      {/* Chat Space */}
+      <main ref={scrollRef} className="flex-grow max-w-4xl mx-auto w-full p-8 space-y-8 overflow-y-auto no-scrollbar scroll-smooth">
+        <AnimatePresence>
+          {messages.map((m, i) => (
+            <motion.div 
+              key={i} 
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.3 }}
+              className={cn(
+                "flex flex-col group",
+                m.role === 'assistant' ? "items-start" : "items-end"
+              )}
+            >
+              <div className={cn(
+                "max-w-[95%] md:max-w-[75%] px-5 md:px-6 py-3 md:py-4 rounded-[1.5rem] md:rounded-[2rem]",
+                m.role === 'assistant' 
+                  ? "bg-white border border-black/5 text-slate-900 rounded-tl-none shadow-soft" 
+                  : "bg-indigo text-white rounded-tr-none shadow-premium"
+              )}>
+                <div className={cn(
+                  "prose prose-sm font-medium leading-relaxed prose-headings:text-indigo prose-strong:text-indigo",
+                  m.role === 'user' ? "prose-p:text-white prose-strong:text-white" : ""
+                )}>
+                  <MessageContent content={m.content} />
+                </div>
+              </div>
+              <span className="mt-2 text-[8px] font-bold text-slate-300 uppercase tracking-widest px-2">
+                {m.role === 'assistant' ? 'Mentor • Ready' : 'You'}
+              </span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        
         {loading && (
-          <div className="max-w-[85%] rounded-3xl p-5 bg-white border border-surface-container-high rounded-tl-none animate-pulse">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" />
-          </div>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex flex-col items-start"
+          >
+            <div className="bg-indigo/5 border border-indigo/10 px-6 py-4 rounded-[2rem] rounded-tl-none">
+              <div className="flex gap-1.5">
+                 <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1.5 }} className="w-1.5 h-1.5 bg-indigo rounded-full" />
+                 <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.2 }} className="w-1.5 h-1.5 bg-indigo rounded-full" />
+                 <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.4 }} className="w-1.5 h-1.5 bg-indigo rounded-full" />
+              </div>
+            </div>
+            <span className="mt-2 text-[8px] font-bold text-indigo/40 uppercase tracking-widest px-2">Mentor is thinking...</span>
+          </motion.div>
         )}
+        <div className="h-32" />
       </main>
 
-      <div className="fixed bottom-24 inset-x-0 p-6 bg-gradient-to-t from-background via-background to-background/0 space-y-4 max-w-md mx-auto">
-        {messages.length === 1 && !loading && (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-            {suggestions.map(s => (
-              <button
-                key={s}
-                onClick={() => handleSend(s)}
-                disabled={loading}
-                className="whitespace-nowrap bg-white border border-surface-container-high px-4 py-2.5 rounded-full text-xs font-bold text-on-surface-variant hover:border-primary hover:text-primary transition-all active:scale-95 disabled:opacity-50"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
+      {/* Floating Input Dock */}
+      <div className="fixed bottom-24 md:bottom-8 inset-x-0 px-4 md:px-8 max-w-4xl mx-auto w-full z-30">
+        <div className="bg-white/80 backdrop-blur-xl border border-black/5 p-1.5 md:p-2 rounded-[2rem] md:rounded-[2.5rem] shadow-premium flex flex-col gap-1 md:gap-2">
+          {messages.length === 1 && !loading && (
+            <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 md:px-4 pt-2">
+              {suggestions.map(s => (
+                <button
+                  key={s}
+                  onClick={() => handleSend(s)}
+                  disabled={loading}
+                  className="whitespace-nowrap bg-indigo/5 px-4 py-2 rounded-xl text-[10px] font-bold text-indigo hover:bg-indigo/10 transition-all active:scale-95 disabled:opacity-50 border border-indigo/5"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
 
-        <div className="relative">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
-            placeholder="Ask me anything..."
-            className="w-full bg-white border border-surface-container-high shadow-xl shadow-black/5 rounded-3xl py-5 pl-6 pr-16 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all font-medium text-on-surface"
-          />
-          <button 
-            onClick={() => handleSend(input)}
-            disabled={loading || !input.trim()}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-primary text-white rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20 active:scale-95 transition-all disabled:opacity-50"
-          >
-            <Send className="w-5 h-5" />
-          </button>
+          <div className="relative flex items-center pr-2">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
+              placeholder="Ask me anything..."
+              className="flex-grow bg-transparent border-none focus:ring-0 px-6 py-5 text-sm font-bold text-slate-900 placeholder:text-slate-300"
+            />
+            <button 
+              onClick={() => handleSend(input)}
+              disabled={loading || !input.trim()}
+              className="w-12 h-12 bg-indigo text-white rounded-2xl flex items-center justify-center shadow-premium active:scale-95 transition-all disabled:opacity-50"
+            >
+              <Send className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

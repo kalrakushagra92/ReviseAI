@@ -20,123 +20,152 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const next = () => setStep(s => s + 1);
 
   return (
-    <div className="min-h-screen bg-background p-6 flex flex-col">
-      <AnimatePresence mode="wait">
-        {step === 1 && (
-          <motion.div
-            key="step1"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="flex-grow flex flex-col"
-          >
-            <div className="mt-12 space-y-2">
-              <h1 className="text-3xl font-semibold tracking-tight text-primary">Welcome to ReviseAI</h1>
-              <p className="text-on-surface-variant">Which exam are you preparing for?</p>
-            </div>
+    <div className="min-h-screen bg-cream p-4 md:p-8 flex flex-col items-center justify-center font-sans">
+      <div className="max-w-md w-full">
+        <AnimatePresence mode="wait">
+          {step === 1 && (
+            <motion.div
+              key="step1"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-10"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-1 bg-indigo rounded-full" />
+                  <span className="text-[10px] font-bold text-indigo uppercase tracking-widest">Protocol 01/03</span>
+                </div>
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+                  Welcome to <span className="font-serif italic text-indigo">ReviseAI</span>.
+                </h1>
+                <p className="text-slate-400 font-medium">Identify your target academic objective.</p>
+              </div>
 
-            <div className="mt-8 space-y-3">
-              {EXAMS.map(e => (
-                <button
-                  key={e.id}
-                  onClick={() => { setExam(e.id); next(); }}
-                  className={cn(
-                    "w-full p-5 rounded-2xl border text-left transition-all",
-                    exam === e.id ? "bg-primary text-white border-primary" : "bg-white border-surface-container-high hover:border-primary/50"
-                  )}
-                >
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="font-semibold">{e.name}</div>
-                      <div className={cn("text-sm", exam === e.id ? "text-white/80" : "text-on-surface-variant")}>{e.description}</div>
+              <div className="space-y-3">
+                {EXAMS.map(e => (
+                  <button
+                    key={e.id}
+                    onClick={() => { setExam(e.id); next(); }}
+                    className={cn(
+                      "w-full p-6 rounded-3xl border text-left transition-all group",
+                      exam === e.id 
+                        ? "bg-indigo text-white border-indigo shadow-premium" 
+                        : "bg-white border-black/5 hover:border-indigo/30 hover:bg-white shadow-soft"
+                    )}
+                  >
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="font-bold text-lg">{e.name}</div>
+                        <div className={cn("text-xs font-medium", exam === e.id ? "text-white/80" : "text-slate-400")}>{e.description}</div>
+                      </div>
+                      <ChevronRight className={cn("w-5 h-5 transition-transform group-hover:translate-x-1", exam === e.id ? "text-white" : "text-indigo")} />
                     </div>
-                    <ChevronRight className="w-5 h-5 opacity-50" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
 
-        {step === 2 && (
-          <motion.div
-            key="step2"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="flex-grow flex flex-col"
-          >
-             <div className="mt-12 space-y-2">
-              <h1 className="text-3xl font-semibold tracking-tight text-primary">Let's find your focus</h1>
-              <p className="text-on-surface-variant">What are your biggest challenges right now?</p>
-            </div>
+          {step === 2 && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-10"
+            >
+               <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-4 h-1 bg-indigo/20 rounded-full" />
+                  <span className="w-8 h-1 bg-indigo rounded-full" />
+                  <span className="text-[10px] font-bold text-indigo uppercase tracking-widest">Protocol 02/03</span>
+                </div>
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 leading-tight">Define your <span className="font-serif italic text-indigo">hurdles</span>.</h1>
+                <p className="text-slate-400 font-medium">What prevents you from achieving full mastery?</p>
+              </div>
 
-            <div className="mt-8 space-y-3">
-              {PAIN_POINTS.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => togglePain(p.id)}
-                  className={cn(
-                    "w-full p-5 rounded-2xl border text-left transition-all flex items-center justify-between",
-                    pains.includes(p.id) ? "bg-primary/5 border-primary text-primary" : "bg-white border-surface-container-high"
-                  )}
-                >
-                  <span className="font-medium">{p.label}</span>
-                  {pains.includes(p.id) && <div className="bg-primary text-white p-1 rounded-full"><Check className="w-3 h-3" /></div>}
-                </button>
-              ))}
-            </div>
+              <div className="space-y-3">
+                {PAIN_POINTS.map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => togglePain(p.id)}
+                    className={cn(
+                      "w-full p-6 rounded-3xl border text-left transition-all flex items-center justify-between group",
+                      pains.includes(p.id) 
+                        ? "bg-indigo/5 border-indigo text-indigo" 
+                        : "bg-white border-black/5 shadow-soft hover:border-black/10"
+                    )}
+                  >
+                    <span className="font-bold">{p.label}</span>
+                    {pains.includes(p.id) ? (
+                      <div className="bg-indigo text-white p-1 rounded-full"><Check className="w-3 h-3" /></div>
+                    ) : (
+                      <div className="w-5 h-5 rounded-full border border-black/10 group-hover:border-indigo/30" />
+                    )}
+                  </button>
+                ))}
+              </div>
 
-            <div className="mt-auto pb-8">
               <button
                 disabled={pains.length === 0}
                 onClick={next}
-                className="w-full bg-primary text-white py-4 rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-all"
+                className="w-full bg-indigo text-white py-5 rounded-3xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 transition-all shadow-premium hover:bg-indigo/90"
               >
-                Continue <ArrowRight className="w-5 h-5" />
+                Proceed to Setup <ArrowRight className="w-5 h-5" />
               </button>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
 
-        {step === 3 && (
-          <motion.div
-            key="step3"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="flex-grow flex flex-col items-center justify-center text-center space-y-8"
-          >
-            <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center">
-              <Upload className="w-10 h-10 text-primary" />
-            </div>
-            <div className="space-y-2">
-              <h1 className="text-3xl font-semibold tracking-tight text-primary">Upload your first notes</h1>
-              <p className="text-on-surface-variant max-w-xs mx-auto">
-                PDFs, screenshots, or handwritten notes. AI will extract concepts for you.
-              </p>
-            </div>
+          {step === 3 && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="flex flex-col items-center text-center space-y-10"
+            >
+              <div className="w-24 h-24 bg-white border border-black/5 rounded-[2.5rem] shadow-premium flex items-center justify-center">
+                <Upload className="w-10 h-10 text-indigo animate-bounce" />
+              </div>
 
-            <div className="w-full space-y-4">
-              <button
-                onClick={() => onComplete({ exam, pains })}
-                className="w-full border-2 border-dashed border-primary/20 bg-white p-8 rounded-3xl flex flex-col items-center gap-2 hover:bg-primary/5 transition-all"
-              >
-                <div className="p-3 bg-primary/10 rounded-2xl"><Upload className="w-6 h-6 text-primary" /></div>
-                <span className="font-medium text-primary">Choose files to upload</span>
-                <span className="text-xs text-on-surface-variant">Supports PDF, JPG, PNG</span>
-              </button>
+              <div className="space-y-4">
+                <div className="flex items-center justify-center gap-2">
+                  <span className="w-4 h-1 bg-indigo/20 rounded-full" />
+                  <span className="w-4 h-1 bg-indigo/20 rounded-full" />
+                  <span className="w-8 h-1 bg-indigo rounded-full" />
+                </div>
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 leading-[1.1]">
+                  Inject your <span className="font-serif italic text-indigo">data</span>.
+                </h1>
+                <p className="text-slate-400 font-medium max-w-xs mx-auto">
+                  Upload existing material to initialize your personalized study graph.
+                </p>
+              </div>
 
-              <button
-                onClick={() => onComplete({ exam, pains })}
-                className="text-on-surface-variant underline py-2"
-              >
-                Skip for now
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div className="w-full space-y-6">
+                <button
+                  onClick={() => onComplete({ exam, pains })}
+                  className="w-full border-2 border-dashed border-indigo/20 bg-white p-10 rounded-[3rem] flex flex-col items-center gap-4 hover:bg-indigo/[0.02] hover:border-indigo/40 transition-all group"
+                >
+                  <div className="p-4 bg-indigo/5 rounded-2xl group-hover:scale-110 transition-transform"><Upload className="w-6 h-6 text-indigo" /></div>
+                  <div className="space-y-1">
+                    <span className="font-bold text-indigo block">Choose source materials</span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Supports PDF, JPG, PNG</span>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => onComplete({ exam, pains })}
+                  className="text-slate-400 font-bold text-[10px] uppercase tracking-widest hover:text-indigo transition-colors"
+                >
+                  Skip for later
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
