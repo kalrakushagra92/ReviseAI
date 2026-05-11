@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity validation helpers
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'exam']) &&
+             data.userId == request.auth.uid &&
+             data.exam is string && data.exam.size() <= 64;
+    }
+
+    function isValidStudyNote(data) {
+      return data.keys().hasAll(['userId', 'title', 'subject', 'type']) &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 256 &&
+             data.subject is string && data.subject.size() <= 128 &&
+             data.type in ['pdf', 'image', 'text', 'audio'];
+    }
+
+    function isValidRecallCard(data) {
+      return data.keys().hasAll(['userId', 'noteId', 'question', 'answer']) &&
+             data.userId == request.auth.uid &&
+             data.noteId is string && data.noteId.size() <= 128 &&
+             data.question is string && data.question.size() <= 1000 &&
+             data.answer is string && data.answer.size() <= 2000;
+    }
+
+    // Match blocks
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data) &&
+                    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'exam', 'pains', 'streak', 'readiness', 'syllabusCompletion', 'lastStudyDate']));
+      
+      match /notes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidStudyNote(request.resource.data);
+        allow update: if isOwner(userId) && isValidStudyNote(request.resource.data) &&
+                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'subject', 'content', 'status', 'retention']));
+        allow delete: if isOwner(userId);
+      }
+
+      match /flashcards/{cardId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidRecallCard(request.resource.data);
+        allow update: if isOwner(userId) && isValidRecallCard(request.resource.data) &&
+                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['difficulty', 'nextRevision', 'interval', 'easeFactor', 'repetition', 'explanation', 'lastRevised']));
+        allow delete: if isOwner(userId);
+      }
+
+      match /completedTopics/{topicId} {
+        allow list, get: if isOwner(userId);
+        allow create, update: if isOwner(userId) && request.resource.data.topicId is string;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

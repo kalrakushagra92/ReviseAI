@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "User Profile",
+      "description": "Information about the student and their study progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "exam": { "type": "string" },
+        "pains": { "type": "array", "items": { "type": "string" } },
+        "streak": { "type": "number" },
+        "readiness": { "type": "number" },
+        "syllabusCompletion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "exam"]
+    },
+    "studyNote": {
+      "title": "Study Note",
+      "description": "A student's uploaded material or AI-extracted note.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["pdf", "image", "text", "audio"] },
+        "status": { "type": "string", "enum": ["good", "needs-review", "critical"] },
+        "retention": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "type"]
+    },
+    "recallCard": {
+      "title": "Recall Card",
+      "description": "A flashcard generated for active recall.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "noteId": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "explanation": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "forgot"] },
+        "nextRevision": { "type": "string", "format": "date-time" },
+        "interval": { "type": "number" },
+        "easeFactor": { "type": "number" },
+        "repetition": { "type": "number" }
+      },
+      "required": ["userId", "noteId", "question", "answer"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "The root document for a user."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": "studyNote",
+      "description": "Notes belonging to a user."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": "recallCard",
+      "description": "Flashcards belonging to a user for spaced repetition."
+    },
+    "/users/{userId}/completedTopics/{topicId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "topicId": { "type": "string" },
+          "completedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "description": "Track which syllabus topics a user has finished."
+    }
+  }
+}
